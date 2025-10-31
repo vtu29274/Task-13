@@ -1,0 +1,89 @@
+import numpy as np
+import matplotlib.pyplot as plt
+def roll_dice(num_dice=2, sides=6):
+    return np.random.randint(1, sides + 1, size=num_dice)
+def batch_rolls(num_dice, sides, num_trials):
+    return np.random.randint(1, sides + 1, size=(num_trials, num_dice))
+def print_dice_ascii(rolls):
+    DICE_ART = {
+        1: (
+            "┌─────────┐",
+            "│         │",
+            "│    ●    │",
+            "│         │",
+            "└─────────┘",
+        ),
+        2: (
+            "┌─────────┐",
+            "│ ●       │",
+            "│         │",
+            "│       ● │",
+            "└─────────┘",
+        ),
+        3: (
+            "┌─────────┐",
+            "│ ●       │",
+            "│    ●    │",
+            "│       ● │",
+            "└─────────┘",
+        ),
+        4: (
+            "┌─────────┐",
+            "│ ●     ● │",
+            "│         │",
+            "│ ●     ● │",
+            "└─────────┘",
+        ),
+        5: (
+            "┌─────────┐",
+            "│ ●     ● │",
+            "│    ●    │",
+            "│ ●     ● │",
+            "└─────────┘",
+        ),
+        6: (
+            "┌─────────┐",
+            "│ ●     ● │",
+            "│ ●     ● │",
+            "│ ●     ● │",
+            "└─────────┘",
+        ),
+    }
+
+    rolls_list = list(map(int, rolls))
+    lines = [''] * 5
+    for roll in rolls_list:
+        art = DICE_ART.get(roll, DICE_ART[1])
+        for i, piece in enumerate(art):
+            lines[i] += piece + '  '
+    print('\n'.join(lines))
+def show_histogram(all_rolls, sides):
+    values = np.asarray(all_rolls).flatten()
+    plt.hist(values, bins=range(1, sides + 2), align='left', rwidth=0.8)
+    plt.xlabel('Result')
+    plt.ylabel('Frequency')
+    plt.title('Histogram of Dice Rolls')
+    plt.xticks(range(1, sides + 1))
+    plt.show()
+
+if _name_ == "_main_":
+    try:
+        sides = int(input("Sides per die (e.g. 6): ").strip())
+        num_dice = int(input("Number of dice (e.g. 2): ").strip())
+        num_trials = int(input("Number of trials (e.g. 1000): ").strip())
+    except ValueError:
+        print("Please enter valid integers.")
+        raise SystemExit(1)
+
+    all_rolls = batch_rolls(num_dice, sides, num_trials)
+    print(f"\nSample rolls (first trial):")
+    print_dice_ascii(all_rolls[0])
+
+    if num_trials > 1:
+        show_first = input("Show ASCII for next 2 trials as well? (y/n): ").strip().lower()
+        if show_first == 'y':
+            for i in range(1, min(3, num_trials)):
+                print(f"\nTrial #{i+1}:")
+                print_dice_ascii(all_rolls[i])
+
+    show_histogram(all_rolls, sides)
